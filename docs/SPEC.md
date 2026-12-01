@@ -60,6 +60,13 @@ Both sides send one JSON object per line. On Windows the pipe is in byte mode an
 a spare instance ready, so a recomp that reconnects gets in; the library waits briefly when the pipe
 is busy. A `game` in `hello` that doesn't match the launcher's id is only noted in its dev log.
 
+On Android a game is a separate app, so RecompLauncher passes `RL_SESSION` as a string extra in the
+intent that opens it (the library reads it through SDL, or the game passes it to
+`rl_ach_set_session`). It reads `tcp:<port>:<key>`: a TCP port on `127.0.0.1` and a key made for that
+one start. The recomp connects to that port and sends the key as its first line, then the same JSON
+lines as anywhere else. A connection whose first line isn't the key is closed. The launcher ends the
+session when the connection closes, since Android doesn't tell it when the game exits.
+
 From the recomp:
 
 | `t` | Fields | When |

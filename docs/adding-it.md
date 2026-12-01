@@ -50,6 +50,16 @@ if (boss_defeated) rl_ach_event("beat_final_boss");
 
 Use short, stable names. Firing an event twice is fine; an achievement unlocks once.
 
+## Android builds
+
+The same calls work in an Android build. RecompLauncher opens the game with `RL_SESSION` in the intent's extras instead of the environment, and the library connects to the launcher on the phone itself.
+
+- Your app needs the `android.permission.INTERNET` permission (the channel is a local connection on the phone; nothing leaves it).
+- On SDL2 or SDL3 there's nothing else to do: the library reads the extra from SDL's activity.
+- Without SDL, pass it on before `rl_ach_init`: read `getIntent().getStringExtra("RL_SESSION")` in your activity and hand it to `rl_ach_set_session()` through your own JNI call.
+
+Achievements on Android need RecompLauncher for Android with achievements support.
+
 ## Leaderboards and "now playing"
 
 Lists can have their own leaderboards (fastest boss, most coins) and a rich presence line ("World 3-2, 47 stars") that shows on the player's profile.
@@ -79,6 +89,7 @@ Run the tests in `sdk/tests`. `fake_launcher.py` plays the launcher's side of th
 
 ```
 python3 sdk/tests/fake_launcher.py ./your-recomp
+python3 sdk/tests/fake_launcher.py ./your-recomp --tcp   # the Android launcher's channel
 ```
 
 In RecompLauncher, testers can turn on the dev tools to see the live message log, a memory viewer and a rule tester for each session.

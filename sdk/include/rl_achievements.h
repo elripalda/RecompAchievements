@@ -2,8 +2,8 @@
  * rl-achievements: Recomp Achievements for RecompLauncher. SDK format version 1.
  * Recomp Achievements License 1.0 (see LICENSE): free for any game. Uses rcheevos (MIT) for memory rules.
  *
- * Started outside RecompLauncher (no RL_SESSION in the environment), every call
- * does nothing, so a recomp can ship it always.
+ * Started outside RecompLauncher (no RL_SESSION in the environment, or on Android in the
+ * intent that opened the game), every call does nothing, so a recomp can ship it always.
  *
  *   rl_ach_init("n64", read_ram, NULL);   // once, at start
  *   rl_ach_frame();                       // once per frame (memory lists)
@@ -31,6 +31,11 @@ typedef uint32_t (*rl_ach_read_fn)(uint32_t address, uint8_t* buffer, uint32_t n
 
 /* Optional, before rl_ach_init: the recomp's catalog id and its version. */
 void rl_ach_set_info(const char* game_id, const char* version);
+
+/* Android, before rl_ach_init: the RL_SESSION extra of the intent that opened the game
+ * (getIntent().getStringExtra("RL_SESSION")), since an Android app has no environment from the
+ * launcher. Games on SDL2 or SDL3 don't need it: the library reads the extra itself. */
+void rl_ach_set_session(const char* session);
 
 /* console: "n64", "snes", "gb", "gba", "psx", "ps2", "dc", "xbox", "x360", or "" for none.
  * read: NULL when the recomp has no console memory (native or code events only).
