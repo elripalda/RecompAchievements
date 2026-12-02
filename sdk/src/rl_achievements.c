@@ -21,6 +21,7 @@ static void unlock(void) { LeaveCriticalSection(&g_lock); }
 #else
 #  include <errno.h>
 #  include <fcntl.h>
+#  include <netinet/in.h>
 #  include <pthread.h>
 #  include <sys/socket.h>
 #  include <sys/un.h>
@@ -56,6 +57,7 @@ static struct {
   char* inbuf;
   size_t inlen;
   rl_ach_unlock_fn on_unlock;
+  char session[160];    /* rl_ach_set_session (Android) */
   void* on_unlock_ud;
   cJSON* natives;       /* native_list entries, sent once connected */
   int natives_dirty;
@@ -63,6 +65,82 @@ static struct {
 /* g.conn starts as RL_NO_CONN: set in rl_ach_init before any use, and by conn_close. */
 
 /* ---- transport: one JSON object per line ------------------------------- */
+
+#ifndef _WIN32
+/* Android: "tcp:<port>:<key>", a port on this device and the key for this start, sent as the
+ * first line. Any other address is never connected to. */
+static rl_conn tcp_open(const char* spec) {
+  struct sockaddr_in sa;
+  char* end = NULL;
+  const char* key;
+  long port = strtol(spec, &end, 10);
+  int fd;
+  size_t off = 0, n;
+  if (!end || *end != ':' || port <= 0 || port > 65535) return RL_NO_CONN;
+  key = end + 1;
+  n = strlen(key);
+  if (n == 0 || n > 128 || strchr(key, '\n')) return RL_NO_CONN;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) return RL_NO_CONN;
+  memset(&sa, 0, sizeof sa);
+  sa.sin_family = AF_INET;
+  sa.sin_port = htons((unsigned short)port);
+  sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  if (connect(fd, (struct sockaddr*)&sa, sizeof sa) != 0) { close(fd); return RL_NO_CONN; }
+  while (off < n) {
+    ssize_t w = send(fd, key + off, n - off, MSG_NOSIGNAL);
+    if (w > 0) { off += (size_t)w; continue; }
+    if (w < 0 && errno == EINTR) continue;
+    close(fd);
+    return RL_NO_CONN;
+  }
+  if (send(fd, "\n", 1, MSG_NOSIGNAL) != 1) { close(fd); return RL_NO_CONN; }
+  fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);
+  return fd;
+}
+#endif
+
+#if defined(__ANDROID__)
+#  include <jni.h>
+/* SDL2's and SDL3's names: whichever the game links, if any. */
+extern void* SDL_AndroidGetJNIEnv(void) __attribute__((weak));
+extern void* SDL_AndroidGetActivity(void) __attribute__((weak));
+extern void* SDL_GetAndroidJNIEnv(void) __attribute__((weak));
+extern void* SDL_GetAndroidActivity(void) __attribute__((weak));
+
+/* The RL_SESSION extra of the intent that opened the game, through SDL's activity. */
+static void android_session(char* out, size_t size) {
+  JNIEnv* env = (JNIEnv*)(SDL_AndroidGetJNIEnv ? SDL_AndroidGetJNIEnv() : SDL_GetAndroidJNIEnv ? SDL_GetAndroidJNIEnv() : NULL);
+  jobject act, intent = NULL;
+  jclass ac, ic;
+  jmethodID get_intent, get_extra;
+  jstring name, value = NULL;
+  out[0] = 0;
+  if (!env) return;
+  act = (jobject)(SDL_AndroidGetActivity ? SDL_AndroidGetActivity() : SDL_GetAndroidActivity ? SDL_GetAndroidActivity() : NULL);
+  if (!act) return;
+  ac = (*env)->GetObjectClass(env, act);
+  get_intent = ac ? (*env)->GetMethodID(env, ac, "getIntent", "()Landroid/content/Intent;") : NULL;
+  if (get_intent) intent = (*env)->CallObjectMethod(env, act, get_intent);
+  if (intent) {
+    ic = (*env)->GetObjectClass(env, intent);
+    get_extra = ic ? (*env)->GetMethodID(env, ic, "getStringExtra", "(Ljava/lang/String;)Ljava/lang/String;") : NULL;
+    name = (*env)->NewStringUTF(env, "RL_SESSION");
+    if (get_extra && name) value = (jstring)(*env)->CallObjectMethod(env, intent, get_extra, name);
+    if (value) {
+      const char* c = (*env)->GetStringUTFChars(env, value, NULL);
+      if (c) { snprintf(out, size, "%s", c); (*env)->ReleaseStringUTFChars(env, value, c); }
+      (*env)->DeleteLocalRef(env, value);
+    }
+    if (name) (*env)->DeleteLocalRef(env, name);
+    if (ic) (*env)->DeleteLocalRef(env, ic);
+    (*env)->DeleteLocalRef(env, intent);
+  }
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  if (ac) (*env)->DeleteLocalRef(env, ac);
+  (*env)->DeleteLocalRef(env, act);
+}
+#endif
 
 static rl_conn conn_open(const char* name) {
 #ifdef _WIN32
@@ -85,6 +163,7 @@ static rl_conn conn_open(const char* name) {
 #else
   struct sockaddr_un sa;
   int fd;
+  if (strncmp(name, "tcp:", 4) == 0) return tcp_open(name + 4);
   if (strlen(name) >= sizeof sa.sun_path) return RL_NO_CONN;
   fd = socket(AF_UNIX, SOCK_STREAM, 0);
   if (fd < 0) return RL_NO_CONN;
@@ -369,13 +448,20 @@ static void send_natives(void) {
 
 /* ---- public calls -------------------------------------------------------- */
 
+void rl_ach_set_session(const char* session) {
+  snprintf(g.session, sizeof g.session, "%s", session ? session : "");
+}
+
 void rl_ach_set_info(const char* game_id, const char* version) {
   snprintf(g.game, sizeof g.game, "%s", game_id ? game_id : "");
   snprintf(g.version, sizeof g.version, "%s", version ? version : "");
 }
 
 int rl_ach_init(const char* console, rl_ach_read_fn read, void* ud) {
-  const char* session = getenv("RL_SESSION");
+  const char* session = g.session[0] ? g.session : getenv("RL_SESSION");
+#if defined(__ANDROID__)
+  if (!session || !*session) { android_session(g.session, sizeof g.session); session = g.session; }
+#endif
   lock_init();
   if (g.ready) return g.conn != RL_NO_CONN;
   g.conn = RL_NO_CONN;
