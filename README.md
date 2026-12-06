@@ -26,7 +26,7 @@ The recomp never talks to accounts or servers. It sends small messages to Recomp
 
 **Points.** Every achievement is worth 5, 10, 25 or 50 points. Native Xbox 360 gamerscore is converted to the same scale (up to 10 G is 5, up to 30 G is 10, up to 75 G is 25, more is 50), so totals compare across games.
 
-All achievement sets are made for Recomp Achievements. None are copied from other achievement services.
+All Recomp Achievements sets are made for Recomp Achievements. None are copied from other achievement services, RetroAchievements included.
 
 ## Add it to your recomp
 
@@ -51,12 +51,30 @@ Ready-made hooks for shared runtimes (ReXGlue, N64ModernRuntime): [sdk/bridges](
 
 Once it's in, [submit your recomp](https://recomplauncher.com/submit?platform=pc) or tell us on Discord, and we'll write or check the list with you.
 
+## RetroAchievements too
+
+The library can also give your recomp [RetroAchievements](https://retroachievements.org), in casual mode, from the same memory reader and the same call per frame. It's optional: build with `-DRL_ACH_RETROACHIEVEMENTS=ON`.
+
+```c
+#include <rl_retroachievements.h>
+
+rl_ra_set_data_dir(settings_folder);     // remembers the sign-in
+rl_ra_on_notice(show_notice, NULL);      // RetroAchievements popups, drawn your way
+rl_ra_enable("MyRecomp", "1.3.0");       // your game's own name and version
+rl_ra_load_game_file(rom_path);          // the player's original ROM
+```
+
+It follows RetroAchievements' rules for recomps: casual only, the game's existing set as it is, and your game's own User-Agent. It runs inside your game and talks to retroachievements.org directly, so RetroAchievements unlocks never reach RecompLauncher and don't count for Recomp Achievements. Show "Powered by RetroAchievements (retroachievements.org)" where you use it.
+
+The whole guide: [docs/retroachievements.md](docs/retroachievements.md)
+
 ## Build and test
 
 ```
-cmake -S sdk -B build -DRL_ACH_TESTS=ON
+cmake -S sdk -B build -DRL_ACH_TESTS=ON -DRL_ACH_RETROACHIEVEMENTS=ON
 cmake --build build
 ./build/test_rules
+./build/test_ra
 python3 sdk/tests/fake_launcher.py ./build/test_channel
 ```
 
@@ -68,6 +86,6 @@ Ask its developer. It's free, it's a small change for most recomps, and most dev
 
 ## License
 
-Free for any game: use it, change it, ship it, paid or free. Launchers and front-ends need our written permission first. If you'd like Recomp Achievements in yours, open an issue or write to info@recompstore.com. The full terms are in [LICENSE](LICENSE). rcheevos and cJSON are included under their own MIT licenses.
+Free for any game: use it, change it, ship it, paid or free. Launchers and front-ends need our written permission first. If you'd like Recomp Achievements in yours, open an issue or write to info@recompstore.com. The full terms are in [LICENSE](LICENSE). rcheevos (from RetroAchievements) and cJSON are included under their own MIT licenses.
 
 Part of [RecompLauncher](https://recomplauncher.com). See also the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher-SDK).
