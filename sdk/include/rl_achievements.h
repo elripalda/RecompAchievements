@@ -12,6 +12,8 @@
  *   rl_ach_save_loaded();                 // whenever a save is loaded
  *   rl_ach_lboard(1, score);              // a leaderboard entry from the port's code
  *   rl_ach_presence("World 3-2");          // what the player is doing
+ *
+ * RetroAchievements (casual) from the same memory reader: rl_retroachievements.h.
  */
 #ifndef RL_ACHIEVEMENTS_H
 #define RL_ACHIEVEMENTS_H

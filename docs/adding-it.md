@@ -60,6 +60,10 @@ The same calls work in an Android build. RecompLauncher opens the game with `RL_
 
 Achievements on Android need RecompLauncher for Android with achievements support.
 
+## RetroAchievements
+
+Console-memory recomps can add RetroAchievements (casual) from the same memory reader: build with `-DRL_ACH_RETROACHIEVEMENTS=ON` and add a few `rl_ra_` calls. See [retroachievements.md](retroachievements.md).
+
 ## Leaderboards and "now playing"
 
 Lists can have their own leaderboards (fastest boss, most coins) and a rich presence line ("World 3-2, 47 stars") that shows on the player's profile.
