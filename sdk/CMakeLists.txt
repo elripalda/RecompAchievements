@@ -34,6 +34,19 @@ if(RL_ACH_RETROACHIEVEMENTS)
   endif()
 endif()
 
+# What a game's build needs: the library, its two headers and the license.
+install(TARGETS rl_achievements ARCHIVE DESTINATION lib)
+install(FILES include/rl_achievements.h include/rl_retroachievements.h DESTINATION include)
+install(FILES ../LICENSE ../README.md DESTINATION .)
+
+option(RL_ACH_SAMPLES "Build the samples in samples/" OFF)
+if(RL_ACH_SAMPLES)
+  add_executable(sample_events_port ../samples/events_port.c)
+  target_link_libraries(sample_events_port rl_achievements)
+  add_executable(sample_memory_recomp ../samples/memory_recomp.c)
+  target_link_libraries(sample_memory_recomp rl_achievements)
+endif()
+
 option(RL_ACH_TESTS "Build the tests" OFF)
 if(RL_ACH_TESTS)
   add_executable(test_rules tests/test_rules.c)
