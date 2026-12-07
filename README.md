@@ -68,6 +68,10 @@ It follows RetroAchievements' rules for recomps: casual only, the game's existin
 
 The whole guide: [docs/retroachievements.md](docs/retroachievements.md)
 
+## Download
+
+Ready-made builds for Windows, Linux, macOS and Android are on the [releases page](https://github.com/elripalda/RecompAchievements/releases): unzip, add `include/` to your include path and link `lib/`. Each zip has two small samples ([samples/](samples)): a source port that fires events, and a console recomp with memory rules.
+
 ## Build and test
 
 ```
