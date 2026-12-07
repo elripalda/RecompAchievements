@@ -55,7 +55,7 @@ jobs:
         run: |
           cmake --install build --config Release --prefix pkg/rl-achievements
           cp -r samples examples pkg/rl-achievements/
-          cd pkg && 7z a -tzip ../rl-achievements-${{ matrix.name }}.zip rl-achievements > /dev/null
+          cd pkg && cmake -E tar cf ../rl-achievements-${{ matrix.name }}.zip --format=zip rl-achievements
       - uses: actions/upload-artifact@v4
         with:
           name: rl-achievements-${{ matrix.name }}
