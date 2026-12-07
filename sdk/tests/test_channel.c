@@ -23,6 +23,7 @@ int main(void) {
   rl_ach_save_loaded();
   rl_ach_native(42);
   rl_ach_event("beat_bowser");
+  rl_ach_event_earlier("found_yoshi");
   rl_ach_lboard(9, 1234);                                     /* a port's own leaderboard entry */
   ram[0x21] = 77; ram[0x20] = 1; for (i = 0; i < 3; i++) rl_ach_frame();   /* leaderboard 5 starts */
   ram[0x20] = 3; for (i = 0; i < 3; i++) rl_ach_frame();                  /* ...and submits 77 */

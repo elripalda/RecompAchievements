@@ -575,6 +575,16 @@ void rl_ach_event(const char* name) {
   send_obj(o);
 }
 
+void rl_ach_event_earlier(const char* name) {
+  cJSON* o;
+  if (!g.ready || !name) return;
+  o = msg("event");
+  cJSON_AddStringToObject(o, "name", name);
+  cJSON_AddBoolToObject(o, "earlier", 1);
+  cJSON_AddNumberToObject(o, "frame", (double)g.frame);
+  send_obj(o);
+}
+
 void rl_ach_save_loaded(void) {
   cJSON* o;
   if (!g.ready) return;
