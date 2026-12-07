@@ -50,6 +50,25 @@ if (boss_defeated) rl_ach_event("beat_final_boss");
 
 Use short, stable names. Firing an event twice is fine; an achievement unlocks once.
 
+Call `rl_ach_frame()` once per frame here too, if you can. It's cheap without a memory list, and it's how the library hears from the launcher and finds it again if the connection drops.
+
+## Your game already has achievements
+
+Many ports already track their own achievements, and some have RetroAchievements code too. Keep it: call the library from the same place your game decides an achievement is earned, with your own stable names.
+
+```c
+/* where your game unlocks one of its own achievements */
+void my_achievement_unlocked(const char* id, int from_save) {
+  if (from_save) rl_ach_event_earlier(id);   /* the save already had it */
+  else rl_ach_event(id);                     /* earned just now */
+}
+```
+
+- Use your own ids as event names (`powerup-map`, `boss-black-knight`), and the list maps them to achievements. Your titles and descriptions can stay the ones your project already uses.
+- When a save loads, call `rl_ach_save_loaded()`, then report what the save already has with `rl_ach_event_earlier`, whenever your game finds it. Those are kept but never count as Ranked, even if your check runs long after the load.
+- Earning one again live later is fine: it moves up to Ranked.
+- RetroAchievements code can stay as it is. Our list is our own, in your words, not a copy of RetroAchievements' set.
+
 ## Android builds
 
 The same calls work in an Android build. RecompLauncher opens the game with `RL_SESSION` in the intent's extras instead of the environment, and the library connects to the launcher on the phone itself.
@@ -88,6 +107,16 @@ These make an unlock count as Casual instead of Ranked. Call them where they app
 Memory and events lists are JSON files in the format in [SPEC.md](SPEC.md). RecompLauncher hosts them, so you can fix a rule without shipping an update. Send us your recomp and we'll write or check the list with you. Examples are in [examples/](../examples).
 
 ## Testing
+
+**Test Mode, no launcher needed.** Set `RL_ACH_TEST` to your list file and start your game the usual way:
+
+```
+RL_ACH_TEST=my-list.json ./your-recomp                 # Linux, Mac
+set RL_ACH_TEST=my-list.json && your-recomp.exe        # Windows
+```
+
+Every unlock, event, leaderboard entry and save load is written to the console and to `rl_achievements_test.log` (or the file in `RL_ACH_TEST_LOG`), with the achievement's title. An event name that isn't on your list and a rule that doesn't work are marked PROBLEM, so a typo shows straight away. Use `RL_ACH_TEST=1` to see the messages without a list. Test Mode only runs when the game wasn't started by RecompLauncher, and it does nothing unless you set it.
+
 
 Run the tests in `sdk/tests`. `fake_launcher.py` plays the launcher's side of the channel and prints every message your build sends:
 
