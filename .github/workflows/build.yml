@@ -19,7 +19,7 @@ jobs:
         include:
           - { name: windows-x64, os: windows-latest, args: '-A x64' }
           - { name: linux-x64, os: ubuntu-latest, args: '' }
-          - { name: macos-universal, os: macos-latest, args: '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' }
+          - { name: macos-universal, os: macos-latest, args: '"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"' }
           - { name: android-arm64-v8a, os: ubuntu-latest, android: true }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
