@@ -22,6 +22,15 @@ for free or as part of a paid product, without asking us, as long as:
   b. the notices of the third-party parts (section 5) stay with them.
 A Game doesn't need to say it uses the Software, though "Supports Recomp Achievements" is welcome.
 
+A Game may also talk to RecompLauncher over the channel with its own code, written from the
+documentation, under any license the Game likes.
+
+Open-source games: if a Game is released under the GNU General Public License (any version) or another
+license approved by the Open Source Initiative, you may also use the Software in that Game under that
+license instead of these terms, so the Game can stay fully open source. This only covers the Software
+as part of that Game. It gives no permission for Launchers (section 3) and no rights to our names
+(section 4).
+
 3. Launchers need our written permission
 
 The permission in section 2 doesn't cover Launchers. Using the Software, or anything made from it,
