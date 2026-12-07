@@ -5,6 +5,7 @@
 #include "rc_runtime.h"
 #include "cJSON.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,6 +66,9 @@ static struct {
   void* on_unlock_ud;
   cJSON* natives;       /* native_list entries, sent once connected */
   int natives_dirty;
+  int test;             /* Test Mode: RL_ACH_TEST set and no launcher */
+  cJSON* test_list;     /* the list Test Mode checks against, when one was given */
+  FILE* test_log;
   char addr[160];       /* where the launcher listens (RL_SESSION), to connect again */
   char** queue;         /* lines not yet sent, oldest first: a ring of RL_QUEUE_MAX */
   size_t qhead, qcount;
@@ -268,6 +272,72 @@ static long write_some(const char* p, size_t n) {
 #endif
 }
 
+/* ---- Test Mode: no launcher, every message written out for the developer ----------- */
+
+static void test_say(const char* fmt, ...) {
+  char line[700];
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(line, sizeof line, fmt, ap);
+  va_end(ap);
+  fprintf(stderr, "[Recomp Achievements] %s\n", line);
+  if (g.test_log) { fprintf(g.test_log, "%s\n", line); fflush(g.test_log); }
+}
+
+static const cJSON* test_entry(const char* key, const cJSON* want) {
+  const cJSON* a;
+  cJSON_ArrayForEach(a, cJSON_GetObjectItemCaseSensitive(g.test_list, "achievements")) {
+    const cJSON* v = cJSON_GetObjectItemCaseSensitive(a, key);
+    if (cJSON_IsString(want) && cJSON_IsString(v) && strcmp(v->valuestring, want->valuestring) == 0) return a;
+    if (cJSON_IsNumber(want) && cJSON_IsNumber(v) && (uint32_t)v->valuedouble == (uint32_t)want->valuedouble) return a;
+  }
+  return NULL;
+}
+
+static const char* test_title(const cJSON* a) {
+  const cJSON* t = cJSON_GetObjectItemCaseSensitive(a, "title");
+  return cJSON_IsString(t) ? t->valuestring : "";
+}
+
+static void test_print(const cJSON* o) {
+  const char* t = cJSON_GetObjectItemCaseSensitive(o, "t")->valuestring;
+  const cJSON* id = cJSON_GetObjectItemCaseSensitive(o, "id");
+  const cJSON* name = cJSON_GetObjectItemCaseSensitive(o, "name");
+  const cJSON* earlier = cJSON_GetObjectItemCaseSensitive(o, "earlier");
+  const char* had = cJSON_IsTrue(earlier) ? " (already had it: kept, never Ranked)" : "";
+  double n = cJSON_IsNumber(id) ? id->valuedouble : 0;
+  if (strcmp(t, "event") == 0 && cJSON_IsString(name)) {
+    const cJSON* a = g.test_list ? test_entry("event", name) : NULL;
+    if (a) test_say("Unlocked #%u \"%s\" from event \"%s\"%s", (unsigned)cJSON_GetObjectItemCaseSensitive(a, "id")->valuedouble, test_title(a), name->valuestring, had);
+    else if (g.test_list) test_say("PROBLEM: event \"%s\" isn't on your list, so it unlocks nothing. Check the spelling.", name->valuestring);
+    else test_say("Event \"%s\"%s", name->valuestring, had);
+  } else if (strcmp(t, "unlock") == 0) {
+    const cJSON* a = g.test_list ? test_entry("id", id) : NULL;
+    test_say("Unlocked #%u \"%s\" from a memory rule", (unsigned)n, a ? test_title(a) : "");
+  } else if (strcmp(t, "native") == 0) {
+    test_say("Native achievement %u%s", (unsigned)n, had);
+  } else if (strcmp(t, "progress") == 0) {
+    test_say("Progress on #%u: %d of %d", (unsigned)n, (int)cJSON_GetObjectItemCaseSensitive(o, "value")->valuedouble, (int)cJSON_GetObjectItemCaseSensitive(o, "target")->valuedouble);
+  } else if (strcmp(t, "lboard") == 0) {
+    test_say("Leaderboard #%u: %d", (unsigned)n, (int)cJSON_GetObjectItemCaseSensitive(o, "value")->valuedouble);
+  } else if (strcmp(t, "lboard_start") == 0 || strcmp(t, "lboard_cancel") == 0) {
+    test_say("Leaderboard #%u %s", (unsigned)n, t[7] == 's' ? "attempt started" : "attempt ended with no result");
+  } else if (strcmp(t, "presence") == 0) {
+    test_say("Now playing: %s", cJSON_GetObjectItemCaseSensitive(o, "text")->valuestring);
+  } else if (strcmp(t, "save_loaded") == 0) {
+    test_say("Save loaded: unlocks in the next few seconds count as Casual");
+  } else if (strcmp(t, "casual") == 0) {
+    test_say("From now on unlocks count as Casual (%s)", cJSON_GetObjectItemCaseSensitive(o, "reason")->valuestring);
+  } else if (strcmp(t, "broken") == 0) {
+    const cJSON* why = cJSON_GetObjectItemCaseSensitive(o, "why");
+    const cJSON* board = cJSON_GetObjectItemCaseSensitive(o, "board");
+    test_say("PROBLEM: %s #%u: %s", cJSON_IsNumber(board) ? "leaderboard" : "achievement", (unsigned)(cJSON_IsNumber(board) ? board->valuedouble : n),
+             cJSON_IsString(why) ? why->valuestring : "it reads memory this game doesn't have");
+  } else if (strcmp(t, "native_list") == 0) {
+    test_say("Native list: %d achievements", cJSON_GetArraySize(cJSON_GetObjectItemCaseSensitive(o, "achievements")));
+  }
+}
+
 static char* hello_line(void);
 
 /* The connection broke or never came up: look for the launcher again, at most every
@@ -317,6 +387,7 @@ static void send_obj(cJSON* o) {
   int keep = cJSON_IsString(t) ? kept(t->valuestring) : 0;
   char* s;
   char* line;
+  if (g.test) { test_print(o); cJSON_Delete(o); return; }
   if (!g.addr[0]) { cJSON_Delete(o); return; }   /* not started from RecompLauncher */
   s = cJSON_PrintUnformatted(o);
   cJSON_Delete(o);
@@ -567,11 +638,42 @@ static char* hello_line(void) {
 
 static void send_natives(void) {
   cJSON* o;
-  if (!g.natives_dirty || !g.natives || g.conn == RL_NO_CONN) return;
+  if (!g.natives_dirty || !g.natives || (g.conn == RL_NO_CONN && !g.test)) return;
   o = msg("native_list");
   cJSON_AddItemToObject(o, "achievements", cJSON_Duplicate(g.natives, 1));
   send_obj(o);
   g.natives_dirty = 0;
+}
+
+/* RL_ACH_TEST set and no launcher: Test Mode. RL_ACH_TEST names the list file to check against
+ * (or is 1 for none), RL_ACH_TEST_LOG where to write (default rl_achievements_test.log). */
+static int test_mode_start(void) {
+  const char* path = getenv("RL_ACH_TEST");
+  const char* log = getenv("RL_ACH_TEST_LOG");
+  if (!path || !*path || strcmp(path, "0") == 0) return 0;
+  g.test = 1;
+  g.test_log = fopen(log && *log ? log : "rl_achievements_test.log", "w");
+  test_say("Test Mode: no launcher, every unlock is written here (console \"%s\", %s)", g.console, g.read ? "reads memory" : "no memory reader");
+  if (strcmp(path, "1") != 0) {
+    FILE* f = fopen(path, "rb");
+    char* text = NULL;
+    long size = 0;
+    if (f && fseek(f, 0, SEEK_END) == 0 && (size = ftell(f)) > 0 && size < 4 * 1024 * 1024 && fseek(f, 0, SEEK_SET) == 0) {
+      text = (char*)malloc((size_t)size + 1);
+      if (text && fread(text, 1, (size_t)size, f) == (size_t)size) text[size] = 0;
+      else { free(text); text = NULL; }
+    }
+    if (f) fclose(f);
+    g.test_list = text ? cJSON_Parse(text) : NULL;
+    free(text);
+    if (!g.test_list) test_say("PROBLEM: couldn't read the list at %s (missing, or not valid JSON)", path);
+    else {
+      int rules = load_list(g.test_list);
+      test_say("List: %d achievements, memory rules running: %d, leaderboards: %d", cJSON_GetArraySize(cJSON_GetObjectItemCaseSensitive(g.test_list, "achievements")), rules, g.boards);
+    }
+  }
+  send_natives();
+  return 1;
 }
 
 /* ---- for the RetroAchievements part (rl_ra.c) ---------------------------- */
@@ -604,6 +706,7 @@ int rl_ach_init(const char* console, rl_ach_read_fn read, void* ud) {
   g.read_ud = ud;
   snprintf(g.console, sizeof g.console, "%s", console ? console : "");
   runtime_reset();
+  if ((!session || !*session) && test_mode_start()) return 0;
   if (!session || !*session) return 0;
   g.inbuf = (char*)malloc(RL_MAX_LINE);
   if (!g.inbuf) return 0;
@@ -767,6 +870,12 @@ void rl_ach_shutdown(void) {
   g.inbuf = NULL;
   cJSON_Delete(g.natives);
   g.natives = NULL;
+  if (g.test) test_say("Test Mode: game closed");
+  cJSON_Delete(g.test_list);
+  g.test_list = NULL;
+  if (g.test_log) fclose(g.test_log);
+  g.test_log = NULL;
+  g.test = 0;
   g.natives_dirty = 0;
   g.inlen = 0;
   g.ready = 0;
