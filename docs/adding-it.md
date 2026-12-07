@@ -89,6 +89,16 @@ Memory and events lists are JSON files in the format in [SPEC.md](SPEC.md). Reco
 
 ## Testing
 
+**Test Mode, no launcher needed.** Set `RL_ACH_TEST` to your list file and start your game the usual way:
+
+```
+RL_ACH_TEST=my-list.json ./your-recomp                 # Linux, Mac
+set RL_ACH_TEST=my-list.json && your-recomp.exe        # Windows
+```
+
+Every unlock, event, leaderboard entry and save load is written to the console and to `rl_achievements_test.log` (or the file in `RL_ACH_TEST_LOG`), with the achievement's title. An event name that isn't on your list and a rule that doesn't work are marked PROBLEM, so a typo shows straight away. Use `RL_ACH_TEST=1` to see the messages without a list. Test Mode only runs when the game wasn't started by RecompLauncher, and it does nothing unless you set it.
+
+
 Run the tests in `sdk/tests`. `fake_launcher.py` plays the launcher's side of the channel and prints every message your build sends:
 
 ```
