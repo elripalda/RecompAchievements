@@ -44,6 +44,7 @@ jobs:
           bin=build; [ -d build/Release ] && bin=build/Release
           ./$bin/test_rules
           ./$bin/test_ra
+          if [ -x ./$bin/test_reconnect_win.exe ]; then ./$bin/test_reconnect_win.exe; fi
           if [ "$RUNNER_OS" != "Windows" ]; then
             python3 sdk/tests/fake_launcher.py ./$bin/test_channel
             python3 sdk/tests/fake_launcher.py ./$bin/test_channel --tcp

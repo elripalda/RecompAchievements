@@ -80,6 +80,7 @@ cmake --build build
 ./build/test_rules
 ./build/test_ra
 python3 sdk/tests/fake_launcher.py ./build/test_channel
+python3 sdk/tests/fake_launcher_reconnect.py ./build/test_reconnect
 ```
 
 C99, no dependencies beyond what's in `sdk/third_party`. Builds with GCC, Clang and MinGW on Windows, Linux and macOS.

@@ -58,7 +58,13 @@ RecompLauncher starts the recomp with `RL_SESSION` set to a pipe name
 (`\\.\pipe\RecompLauncher-<session>` on Windows, a socket path on Linux and macOS).
 Both sides send one JSON object per line. On Windows the pipe is in byte mode and the launcher keeps
 a spare instance ready, so a recomp that reconnects gets in; the library waits briefly when the pipe
-is busy. A `game` in `hello` that doesn't match the launcher's id is only noted in its dev log.
+is busy. If the connection drops, the library looks for the pipe again about every 2 seconds and starts
+the new connection with `hello`, so the launcher sends the list again. Lines that matter (`unlock`,
+`native`, `event`, `lboard`, `save_loaded`, `casual`, `broken`, `native_list`) wait in the game until they
+can be sent, oldest first, and a line cut off mid-way goes again whole. The launcher keeps an unlock once,
+so a line that arrives twice is harmless. Live-only lines (`progress`, `presence`, `mem`, `lboard_start`,
+`lboard_cancel`, `list_ok`) are dropped while there's no connection. Writes never wait: when the launcher
+is slow to read, the rest goes on a later call. A `game` in `hello` that doesn't match the launcher's id is only noted in its dev log.
 
 On Android a game is a separate app, so RecompLauncher passes `RL_SESSION` as a string extra in the
 intent that opens it (the library reads it through SDL, or the game passes it to
