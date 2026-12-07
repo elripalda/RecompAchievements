@@ -50,6 +50,8 @@ if (boss_defeated) rl_ach_event("beat_final_boss");
 
 Use short, stable names. Firing an event twice is fine; an achievement unlocks once.
 
+Call `rl_ach_frame()` once per frame here too, if you can. It's cheap without a memory list, and it's how the library hears from the launcher and finds it again if the connection drops.
+
 ## Android builds
 
 The same calls work in an Android build. RecompLauncher opens the game with `RL_SESSION` in the intent's extras instead of the environment, and the library connects to the launcher on the phone itself.
