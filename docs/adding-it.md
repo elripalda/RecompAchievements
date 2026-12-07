@@ -50,6 +50,8 @@ if (boss_defeated) rl_ach_event("beat_final_boss");
 
 Use short, stable names. Firing an event twice is fine; an achievement unlocks once.
 
+Call `rl_ach_frame()` once per frame here too, if you can. It's cheap without a memory list, and it's how the library hears from the launcher and finds it again if the connection drops.
+
 ## Your game already has achievements
 
 Many ports already track their own achievements, and some have RetroAchievements code too. Keep it: call the library from the same place your game decides an achievement is earned, with your own stable names.
@@ -105,6 +107,16 @@ These make an unlock count as Casual instead of Ranked. Call them where they app
 Memory and events lists are JSON files in the format in [SPEC.md](SPEC.md). RecompLauncher hosts them, so you can fix a rule without shipping an update. Send us your recomp and we'll write or check the list with you. Examples are in [examples/](../examples).
 
 ## Testing
+
+**Test Mode, no launcher needed.** Set `RL_ACH_TEST` to your list file and start your game the usual way:
+
+```
+RL_ACH_TEST=my-list.json ./your-recomp                 # Linux, Mac
+set RL_ACH_TEST=my-list.json && your-recomp.exe        # Windows
+```
+
+Every unlock, event, leaderboard entry and save load is written to the console and to `rl_achievements_test.log` (or the file in `RL_ACH_TEST_LOG`), with the achievement's title. An event name that isn't on your list and a rule that doesn't work are marked PROBLEM, so a typo shows straight away. Use `RL_ACH_TEST=1` to see the messages without a list. Test Mode only runs when the game wasn't started by RecompLauncher, and it does nothing unless you set it.
+
 
 Run the tests in `sdk/tests`. `fake_launcher.py` plays the launcher's side of the channel and prints every message your build sends:
 

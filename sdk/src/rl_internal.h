@@ -5,7 +5,7 @@
 #include "rl_achievements.h"
 
 /* The library's own version, sent in the RetroAchievements User-Agent. */
-#define RL_ACH_LIB_VERSION "1.1"
+#define RL_ACH_LIB_VERSION "1.2"
 
 /* What rl_ach_init was given (console "" and read NULL before it ran). */
 const char* rl__console(void);
