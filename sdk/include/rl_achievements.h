@@ -9,6 +9,7 @@
  *   rl_ach_frame();                       // once per frame (memory lists)
  *   rl_ach_native(id);                    // from the runtime's own unlock hook (Xbox 360)
  *   rl_ach_event("beat_final_boss");      // from the port's code (decomp ports)
+ *   rl_ach_event_earlier("beat_final_boss"); // one a loaded save already had
  *   rl_ach_save_loaded();                 // whenever a save is loaded
  *   rl_ach_lboard(1, score);              // a leaderboard entry from the port's code
  *   rl_ach_presence("World 3-2");          // what the player is doing
@@ -63,6 +64,11 @@ void rl_ach_native_earlier(uint32_t id);
 
 /* A code event the port's developer fired. The launcher maps names to achievements. */
 void rl_ach_event(const char* name);
+
+/* An event the player already had before this session, for example found in a save that was just
+ * loaded. Games with their own achievement system call it for each one they already have, whenever
+ * they find it; it's kept, but never counts as Ranked. Firing it again live later moves it up. */
+void rl_ach_event_earlier(const char* name);
 
 /* A leaderboard entry from the port's own code (decomps): a score, a time in frames or
  * milliseconds, as the list's leaderboard says. Memory lists' leaderboards submit themselves. */

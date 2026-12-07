@@ -52,6 +52,23 @@ Use short, stable names. Firing an event twice is fine; an achievement unlocks o
 
 Call `rl_ach_frame()` once per frame here too, if you can. It's cheap without a memory list, and it's how the library hears from the launcher and finds it again if the connection drops.
 
+## Your game already has achievements
+
+Many ports already track their own achievements, and some have RetroAchievements code too. Keep it: call the library from the same place your game decides an achievement is earned, with your own stable names.
+
+```c
+/* where your game unlocks one of its own achievements */
+void my_achievement_unlocked(const char* id, int from_save) {
+  if (from_save) rl_ach_event_earlier(id);   /* the save already had it */
+  else rl_ach_event(id);                     /* earned just now */
+}
+```
+
+- Use your own ids as event names (`powerup-map`, `boss-black-knight`), and the list maps them to achievements. Your titles and descriptions can stay the ones your project already uses.
+- When a save loads, call `rl_ach_save_loaded()`, then report what the save already has with `rl_ach_event_earlier`, whenever your game finds it. Those are kept but never count as Ranked, even if your check runs long after the load.
+- Earning one again live later is fine: it moves up to Ranked.
+- RetroAchievements code can stay as it is. Our list is our own, in your words, not a copy of RetroAchievements' set.
+
 ## Android builds
 
 The same calls work in an Android build. RecompLauncher opens the game with `RL_SESSION` in the intent's extras instead of the environment, and the library connects to the launcher on the phone itself.

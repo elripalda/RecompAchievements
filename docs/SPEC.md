@@ -83,7 +83,7 @@ From the recomp:
 | `unlock` | `id`, `frame` | A memory rule fired |
 | `progress` | `id`, `value`, `target` | A measured rule moved |
 | `native` | `id`, `frame`?, `earlier`? | The game unlocked a native achievement (`earlier`: it had it before connecting) |
-| `event` | `name`, `frame` | The port fired a code event |
+| `event` | `name`, `frame`, `earlier`? | The port fired a code event (`earlier`: the player already had it, for example from a loaded save) |
 | `save_loaded` | `frame` | A save was loaded |
 | `casual` | `reason` | Unlocks from now can't be Ranked |
 | `broken` | `id` or `board`, `why`? | A rule or leaderboard didn't parse or reads memory the console doesn't have |

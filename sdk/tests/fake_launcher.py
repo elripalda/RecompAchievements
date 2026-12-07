@@ -49,6 +49,8 @@ ok = (key_ok and types[:2] == ["hello", "native_list"] and got[1]["achievements"
       and {"t": "unlock", "id": 10} .items() <= next(m for m in got if m["t"] == "unlock").items()
       and "save_loaded" in types and any(m["t"] == "native" and m["id"] == 42 for m in got)
       and any(m["t"] == "event" and m["name"] == "beat_bowser" for m in got)
+      and any(m["t"] == "event" and m["name"] == "found_yoshi" and m.get("earlier") is True for m in got)
+      and not any(m["t"] == "event" and m["name"] == "beat_bowser" and "earlier" in m for m in got)
       and any(m["t"] == "mem" and m["seq"] == 7 and m["hex"] == "02000000" for m in got)
       and "quiet=1" in out.stdout
       and next(m for m in got if m["t"] == "list_ok").get("boards") == 1 and next(m for m in got if m["t"] == "list_ok").get("presence") is True
