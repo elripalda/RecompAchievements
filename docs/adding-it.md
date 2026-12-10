@@ -95,6 +95,30 @@ rl_ach_lboard(1, frames_taken);          // leaderboard 1 from the list, in its 
 rl_ach_presence("World 3-2, 47 stars");  // sent only when it changes
 ```
 
+### Leaderboards step by step
+
+1. **Add the board to the game's list.** In the [List Builder](https://recomplauncher.com/achievements/make), under Leaderboards: a title, a description, how the value is shown, and Lower Is Better if it's a time. Each board gets a number (Board 1, Board 2...). Leaderboards live in the game's achievement list on our site, not in `recomplauncher.json`, which is why the JSON schema doesn't mention them. A list goes live once the team has checked it.
+2. **Send results from your code** with that number: `rl_ach_lboard(board, value)`. Call it whenever there's a new result. Sending the same or a worse value again is fine.
+3. **Players see the boards** on the game's Recomp Achievements page on recomplauncher.com and in the launcher, under the game's top players. Each shows the top 10 Ranked players.
+
+**What to send**, by the board's Shown As:
+
+| Shown As | Send |
+| --- | --- |
+| Score or Number | the number itself (a score, a count of wins) |
+| Time in Frames | frames, at 60 a second |
+| Time in Milliseconds | milliseconds |
+| Time in Seconds | seconds |
+| Time in Minutes | seconds (shown as minutes:seconds) |
+
+Values are whole numbers (32-bit). For a count that only grows, like "Most Wins", send the new total each time it goes up.
+
+**What counts.** Each player keeps their best value per board: the highest, or the lowest for times and Lower Is Better boards. A result counts as Ranked when it comes during a session the launcher saw running and nothing made the session Casual; only Ranked results show on the boards. A Ranked result is never replaced by a Casual one. Results sent while a maker is testing a draft list don't count. A result made offline is kept by the launcher and sent once it's back online.
+
+**Xbox 360 games** that only use the unlock file have no library linked, so nothing can send a result. Add the bridge in [sdk/bridges/rexglue.cpp](../sdk/bridges/rexglue.cpp) (it starts the library with `rl_ach_init("x360", ...)`), then call `rl_ach_lboard` from your code.
+
+**Testing.** Run the game outside RecompLauncher with Test Mode on (see Testing below): every result is written as `Leaderboard #1: 42`, so you can check the numbers before players see them.
+
 ## Keeping it fair
 
 These make an unlock count as Casual instead of Ranked. Call them where they apply:
