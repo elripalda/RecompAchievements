@@ -36,6 +36,7 @@ You don't have to write it alone: send us your recomp and we'll work on it with 
 | `event` | The event name the port fires (code events) |
 | `native` | The console's own achievement id (native lists, when titles are overridden) |
 | `bonus` | `true`: counts for points, but not for Beaten or Mastered (extra challenges) |
+| `icon` | Optional. A built-in icon by name (`trophy`, `star`, `crown`, `medal`, `award`, `flag`, `done`, `skull`, `ghost`, `swords`, `sword`, `shield`, `heart`, `target`, `crosshair`, `bomb`, `flame`, `bolt`, `timer`, `hourglass`, `fast`, `slow`, `gem`, `coins`, `key`, `unlock`, `secret`, `map`, `compass`, `mountain`, `steps`, `castle`, `anchor`, `rocket`, `car`, `controller`, `puzzle`, `book`, `music`, `fish`, `leaf`, `bug`, `sparkles`, `magic`, `gift`, `dice`, `together`, `build`, `sun`, `moon`, `endless`), with another tile colour after a colon if you like (`trophy:blue`; `gold`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`, `green`, `gray`), or your own picture uploaded in the website's List Builder (it fills in `/media/ach/<game>/<file>`). Left out, the achievement shows the plain star |
 | `leaderboards` | Optional. Each: `id`, `title`, `description`?, `format` (`score`, `time`, `frames`, `millisecs`, `seconds`, `minutes` or `value`), `lower_is_better`? (times default to lower), and for memory lists `mem` (rcheevos `STA:..::CAN:..::SUB:..::VAL:..`) or `start`, `cancel`, `submit`, `value`. Events lists submit from the port's code with `rl_ach_lboard` |
 | `rich_presence` | Optional, memory lists: an rcheevos rich presence script, the "Playing: World 3-2" line on profiles. Ports set it from their own code with `rl_ach_presence` |
 
@@ -48,7 +49,7 @@ descriptions and gamerscore from the player's own copy of the game, and leaves o
 need online play so Mastered can be reached offline. A runtime that already reads them can send them
 with `native_list` too.
 
-Every achievement shows the same star icon in version 1. A game is **Beaten** when every
+Each achievement can have its own `icon` (see the table). For your own picture, SVG works best: it stays sharp at every size and is small. A square PNG or WebP of 256 pixels or more works too. Illustrator, Inkscape, Affinity and Figma all save SVG; AI, PDF and EPS files can't be shown. Uploaded SVGs are cleaned on the website (no scripts, fonts, outside links or embedded pictures), so keep them to plain shapes. A game is **Beaten** when every
 `progression` achievement and at least one `win` are unlocked, and **Mastered** when every achievement
 except `bonus` ones is. `missable` ones are flagged to players so they don't play past them.
 
