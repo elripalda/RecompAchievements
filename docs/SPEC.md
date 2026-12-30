@@ -2,10 +2,16 @@
 
 ## The list file
 
-One JSON per recomp. RecompLauncher hosts it, so a fixed rule reaches players without a recomp
-update. Once your recomp is claimed in the developer hub (https://recompstore.com/hub), you can write
-and update its list yourself under PC recomps, Achievements: every save is checked against this format.
-You don't have to write it alone: send us your recomp and we'll work on it with you.
+There are two ways to give your game its list:
+
+- **In the game's `recomplauncher.json`**, as `achievements` and `leaderboards`. It's live with the
+  release. That file doesn't take every field below: the ones it takes are in the
+  [RecompLauncher SDK](https://recomplauncher.com/sdk).
+- **On the website**, as one JSON per recomp in the format below. RecompLauncher hosts it, so a fixed
+  rule reaches players without a recomp update. Once your recomp is claimed in the developer hub
+  (https://recompstore.com/hub), you can write and update its list yourself under PC recomps,
+  Achievements: every save is checked against this format. You don't have to write it alone: send us
+  your recomp and we'll work on it with you.
 
 ```json
 {

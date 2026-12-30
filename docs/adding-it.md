@@ -87,7 +87,7 @@ Console-memory recomps can add RetroAchievements (casual) from the same memory r
 
 Lists can have their own leaderboards (fastest boss, most coins) and a rich presence line ("World 3-2, 47 stars") that shows on the player's profile.
 
-- **Memory lists** do both by themselves: the list holds the rules (see [SPEC.md](SPEC.md)).
+- **Memory lists** do both by themselves: the list holds the rules (see [SPEC.md](SPEC.md)). The Now Playing line is not in `recomplauncher.json`: it stays on the website.
 - **Ports** send them from their own code:
 
 ```c
@@ -97,19 +97,30 @@ rl_ach_presence("World 3-2, 47 stars");  // sent only when it changes
 
 ### Leaderboards step by step
 
-1. **Add the board to the game's list.** In the [List Builder](https://recomplauncher.com/achievements/make), under Leaderboards: a title, a description, how the value is shown, and Lower Is Better if it's a time. Each board gets a number (Board 1, Board 2...). Leaderboards live in the game's achievement list on our site, not in `recomplauncher.json`, which is why the JSON schema doesn't mention them. A list goes live once the team has checked it.
+1. **Add the board to the game's list**, one of two ways.
+   - In `recomplauncher.json`: add `leaderboards` beside `achievements`, which it needs. It's live with the release. The `id` is the board's number. The fields are in the [RecompLauncher SDK](https://recomplauncher.com/sdk).
+
+     ```json
+     "leaderboards": [
+       { "id": 1, "title": "Fastest Run", "format": "millisecs" }
+     ]
+     ```
+
+   - On the website, for a project without the file: in the [List Builder](https://recomplauncher.com/achievements/make), under Leaderboards: a title, a description, how the value is shown, and Lower Is Better if it's a time. Each board gets a number (Board 1, Board 2...). A list goes live once the team has checked it.
+
+   Either way, players' results stay on the website.
 2. **Send results from your code** with that number: `rl_ach_lboard(board, value)`. Call it whenever there's a new result. Sending the same or a worse value again is fine.
 3. **Players see the boards** on the game's Recomp Achievements page on recomplauncher.com and in the launcher, under the game's top players. Each shows the top 10 Ranked players.
 
-**What to send**, by the board's Shown As:
+**What to send**, by the board's Shown As (`format` in the file):
 
-| Shown As | Send |
-| --- | --- |
-| Score or Number | the number itself (a score, a count of wins) |
-| Time in Frames | frames, at 60 a second |
-| Time in Milliseconds | milliseconds |
-| Time in Seconds | seconds |
-| Time in Minutes | seconds (shown as minutes:seconds) |
+| Shown As | `format` | Send |
+| --- | --- | --- |
+| Score or Number | `score`, `value` | the number itself (a score, a count of wins) |
+| Time in Frames | `frames`, `time` | frames, at 60 a second |
+| Time in Milliseconds | `millisecs` | milliseconds |
+| Time in Seconds | `seconds` | seconds |
+| Time in Minutes | `minutes` | minutes (shown as hours:minutes) |
 
 Values are whole numbers (32-bit). For a count that only grows, like "Most Wins", send the new total each time it goes up.
 
@@ -128,11 +139,25 @@ These make an unlock count as Casual instead of Ranked. Call them where they app
 
 ## The list
 
-Memory and events lists are JSON files in the format in [SPEC.md](SPEC.md). RecompLauncher hosts them, so you can fix a rule without shipping an update. Send us your recomp and we'll write or check the list with you. Examples are in [examples/](../examples).
+There are two ways to give your game its list.
+
+**In `recomplauncher.json`.** Add `achievements` to the file. It's live with the release it ships in:
+
+```json
+"achievements": [
+  { "id": 1, "title": "Credits Roll", "description": "Beat the game", "points": 50, "type": "win", "event": "beat_final_boss" }
+]
+```
+
+The fields are in the [RecompLauncher SDK](https://recomplauncher.com/sdk). Nobody checks this list before it goes live, so check your file before you publish.
+
+**On the website**, for a project that doesn't have `recomplauncher.json`: the [List Builder](https://recomplauncher.com/achievements/make). Memory and events lists there are JSON files in the format in [SPEC.md](SPEC.md). RecompLauncher hosts them, so you can fix a rule without shipping an update. Send us your recomp and we'll write or check the list with you. Examples of this format are in [examples/](../examples).
+
+**Either way, an achievement's or leaderboard's number (`id`) never changes**, because players' unlocks and results are stored by it. If your game already has a list on the website and you move it into the file, start from **Copy as a section** there.
 
 ## Testing
 
-**Test Mode, no launcher needed.** Set `RL_ACH_TEST` to your list file and start your game the usual way:
+**Test Mode, no launcher needed.** Set `RL_ACH_TEST` to your list file (or your `recomplauncher.json`) and start your game the usual way:
 
 ```
 RL_ACH_TEST=my-list.json ./your-recomp                 # Linux, Mac

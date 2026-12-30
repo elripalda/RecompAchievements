@@ -49,7 +49,7 @@ Step by step for each kind of recomp: [docs/adding-it.md](docs/adding-it.md)
 The list format and the messages: [docs/SPEC.md](docs/SPEC.md)
 Ready-made hooks for shared runtimes (ReXGlue, N64ModernRuntime): [sdk/bridges](sdk/bridges)
 
-Once it's in, [submit your recomp](https://recomplauncher.com/submit?platform=pc) or tell us on Discord, and we'll write or check the list with you.
+Once it's in, [give your game its list](docs/adding-it.md#the-list): in its `recomplauncher.json`, or on the website. For the website, [submit your recomp](https://recomplauncher.com/submit?platform=pc) or tell us on Discord, and we'll write or check the list with you.
 
 ## RetroAchievements too
 
