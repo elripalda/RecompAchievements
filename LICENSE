@@ -1,4 +1,4 @@
-Recomp Achievements License, version 1.0
+Recomp Achievements License, version 1.1
 
 Copyright (c) 2026 Ripalda (github.com/elripalda). All rights not granted below are reserved.
 
@@ -25,26 +25,25 @@ A Game doesn't need to say it uses the Software, though "Supports Recomp Achieve
 A Game may also talk to RecompLauncher over the channel with its own code, written from the
 documentation, under any license the Game likes.
 
-Open-source games: if a Game is released under the GNU General Public License (any version) or another
-license approved by the Open Source Initiative, you may also use the Software in that Game under that
-license instead of these terms, so the Game can stay fully open source. This only covers the Software
-as part of that Game. It gives no permission for Launchers (section 3) and no rights to our names
-(section 4).
+Open-source games: if a Game is released under the GNU General Public License (any version) or
+another license approved by the Open Source Initiative, you may also use the Software in that Game
+under that license instead of these terms, so the Game can stay fully open source. This only covers
+the Software as part of that Game. It gives no rights to our names (section 4).
 
-3. Launchers need our written permission
+3. Free for launchers too
 
-The permission in section 2 doesn't cover Launchers. Using the Software, or anything made from it,
-in or for a Launcher (for example to receive the channel's messages from a Game, to read or show
-Recomp Achievements lists, unlocks, profiles or leaderboards, or to offer the same achievements under
-another name) requires our written permission first.
+A Launcher may use the Software on the same terms as a Game (section 2), without asking us: to read
+and show the achievement and leaderboard lists that come with a Game, to receive the channel's
+messages, and to keep and show its own players' unlocks and results. A Launcher released under an
+open-source license may use it under that license, as section 2 says for Games.
 
-If you'd like Recomp Achievements in your launcher, open an issue on this repository or write to
-info@recompstore.com. We're glad to talk about it.
+This doesn't cover our website, its API or what is kept there (players' profiles, unlocks, points
+and leaderboard results). Those need our written permission.
 
 4. Names and logos
 
 This license gives no rights to the names "Recomp Achievements", "RecompLauncher" or "RecompStore",
-or to their logos, beyond saying truthfully that a Game supports Recomp Achievements.
+or to their logos, beyond saying truthfully that a Game or Launcher supports Recomp Achievements.
 
 5. Third-party parts
 

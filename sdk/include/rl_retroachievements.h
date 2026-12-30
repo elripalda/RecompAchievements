@@ -1,6 +1,6 @@
 /*
  * RetroAchievements for recomps, part of rl-achievements.
- * Recomp Achievements License 1.0 (see LICENSE). Uses rcheevos (MIT) from RetroAchievements.org.
+ * Recomp Achievements License 1.1 (see LICENSE). Uses rcheevos (MIT) from RetroAchievements.org.
  *
  * Optional: build with RL_ACH_RETROACHIEVEMENTS=ON (CMake) or define RL_ACH_WITH_RA. Without it,
  * every call below does nothing and rl_ra_enable returns 0, so the same game code builds either way.

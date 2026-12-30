@@ -1,4 +1,4 @@
-/* RetroAchievements for recomps, part of rl-achievements. Recomp Achievements License 1.0, see LICENSE.
+/* RetroAchievements for recomps, part of rl-achievements. Recomp Achievements License 1.1, see LICENSE.
  * Uses rcheevos' rc_client (MIT, RetroAchievements.org).
  *
  * Everything here runs on the game's thread: rl_ach_frame / rl_ra_idle hand over finished internet

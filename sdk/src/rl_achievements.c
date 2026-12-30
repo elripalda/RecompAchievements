@@ -1,4 +1,4 @@
-/* rl-achievements, SDK format version 1. Recomp Achievements License 1.0, see LICENSE. */
+/* rl-achievements, SDK format version 1. Recomp Achievements License 1.1, see LICENSE. */
 #include "rl_achievements.h"
 #include "rl_internal.h"
 

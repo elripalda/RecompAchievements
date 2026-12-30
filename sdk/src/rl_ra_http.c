@@ -1,4 +1,4 @@
-/* Built-in internet requests for the RetroAchievements part. Recomp Achievements License 1.0, see LICENSE.
+/* Built-in internet requests for the RetroAchievements part. Recomp Achievements License 1.1, see LICENSE.
  * Windows: WinHTTP (part of Windows). Linux and macOS: the system's libcurl, loaded at run time so
  * the game needs nothing extra to build or start. Each request runs on its own short-lived thread
  * and hands the answer to done(), which queues it for the game thread. */

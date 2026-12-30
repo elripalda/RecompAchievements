@@ -1,6 +1,6 @@
 /*
  * rl-achievements: Recomp Achievements for RecompLauncher. SDK format version 1.
- * Recomp Achievements License 1.0 (see LICENSE): free for any game. Uses rcheevos (MIT) for memory rules.
+ * Recomp Achievements License 1.1 (see LICENSE): free for any game or launcher. Uses rcheevos (MIT) for memory rules.
  *
  * Started outside RecompLauncher (no RL_SESSION in the environment, or on Android in the
  * intent that opened the game), every call does nothing, so a recomp can ship it always.
