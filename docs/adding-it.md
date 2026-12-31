@@ -69,6 +69,20 @@ void my_achievement_unlocked(const char* id, int from_save) {
 - Earning one again live later is fine: it moves up to Ranked.
 - RetroAchievements code can stay as it is. Our list is our own, in your words, not a copy of RetroAchievements' set.
 
+## Several games in one project (a pack)
+
+List each game in `recomplauncher.json` under `games`, with an `id` of its own and the `args` that start that game directly. Each game then has its own achievement list.
+
+Link the library once. When your program starts, call `rl_ach_init` with the console of the game that was started, like `"snes"` or `"n64"` (`""` for source ports that use events). Call it once per start: a second call changes nothing.
+
+Achievements count when a player starts the game from its own tile in RecompLauncher. If they start your program and pick the game in your own menu, the launcher can't tell which game it is, and nothing counts. The same goes for a player who skipped Easy Setup, because your `args` aren't added then.
+
+Keep a game's `id` the same once it has a list. The list and the players' unlocks belong to that `id`.
+
+### One game in several editions
+
+Each edition (`edition_of`) has its own achievement list, by its own `id`. Call `rl_ach_init` with the console of the edition that was started (still `""` with events). When a player changes edition, the other edition's list counts from then on, and what they earned on the first one stays.
+
 ## Android builds
 
 The same calls work in an Android build. RecompLauncher opens the game with `RL_SESSION` in the intent's extras instead of the environment, and the library connects to the launcher on the phone itself.
